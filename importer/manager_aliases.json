@@ -1,0 +1,5 @@
+{
+  "_comment": "Map an extra ESPN member id -> the canonical member id for the same person. Their stats get merged.",
+  "{A3CEBDB5-2179-418B-BEE1-F25307152228}": "{E244FC08-BFD9-4475-A5EF-B3C7F775FF04}",
+  "{86BF4B29-369C-4A4C-BF4B-29369C5A4C52}": "{03C09F02-6E75-41AD-86F6-28E024215349}"
+}

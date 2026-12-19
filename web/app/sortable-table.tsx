@@ -1,0 +1,84 @@
+"use client";
+
+import { useMemo, useState, type ReactNode } from "react";
+
+// A cell is either plain content, or { sv, d } = sort value + what to display.
+export type Cell = ReactNode | { sv: number | string | null; d: ReactNode };
+
+const isSv = (c: unknown): c is { sv: number | string | null; d: ReactNode } =>
+  typeof c === "object" && c !== null && "sv" in c && "d" in c;
+
+function sortValue(c: Cell): number | string | null {
+  if (isSv(c)) return c.sv;
+  if (typeof c === "number") return c;
+  if (typeof c === "string") {
+    const n = Number(c.replace(/,/g, ""));
+    return c.trim() !== "" && !Number.isNaN(n) ? n : c.toLowerCase();
+  }
+  return null;
+}
+
+export function Table({ head, rows, sortable = true }: { head: string[]; rows: Cell[][]; sortable?: boolean }) {
+  const [sort, setSort] = useState<{ col: number; dir: 1 | -1 } | null>(null);
+
+  const sorted = useMemo(() => {
+    if (!sort) return rows;
+    const { col, dir } = sort;
+    return [...rows].sort((a, b) => {
+      const x = sortValue(a[col]);
+      const y = sortValue(b[col]);
+      if (x === null && y === null) return 0;
+      if (x === null) return 1; // blanks always last
+      if (y === null) return -1;
+      if (typeof x === "number" && typeof y === "number") return (x - y) * dir;
+      return String(x).localeCompare(String(y)) * dir;
+    });
+  }, [rows, sort]);
+
+  function toggle(col: number) {
+    setSort((s) => {
+      if (s?.col === col) return { col, dir: (s.dir * -1) as 1 | -1 };
+      // numbers start high -> low, text starts A -> Z
+      const first = rows.map((r) => sortValue(r[col])).find((v) => v !== null);
+      return { col, dir: typeof first === "string" ? 1 : -1 };
+    });
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
+      <table className="w-full text-left text-sm">
+        <thead className="bg-zinc-100 text-xs uppercase text-zinc-500">
+          <tr>
+            {head.map((h, i) => {
+              const can = sortable && h !== "";
+              const active = sort?.col === i;
+              return (
+                <th
+                  key={i}
+                  onClick={can ? () => toggle(i) : undefined}
+                  aria-sort={active ? (sort!.dir === 1 ? "ascending" : "descending") : undefined}
+                  className={`px-3 py-2 whitespace-nowrap ${can ? "cursor-pointer select-none hover:text-zinc-900" : ""} ${active ? "text-zinc-900" : ""}`}
+                >
+                  {h}
+                  {active && <span className="ml-1">{sort!.dir === 1 ? "▲" : "▼"}</span>}
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.map((r, i) => (
+            <tr key={i} className="border-t border-zinc-100">
+              {r.map((c, j) => (
+                <td key={j} className="px-3 py-2 tabular-nums">{isSv(c) ? c.d : c}</td>
+              ))}
+            </tr>
+          ))}
+          {sorted.length === 0 && (
+            <tr><td colSpan={head.length} className="px-3 py-6 text-center text-zinc-400">No data yet</td></tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
