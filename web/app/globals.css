@@ -12,8 +12,13 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
-/* ---- Name badges: blue (any champion) / gold (most titles) ---- */
+/* ---- Name badges: silver (any champion) / gold (most titles) ---- */
 @keyframes badge-shimmer {
+  from { background-position: 0% 0; }
+  to   { background-position: 300% 0; }
+}
+
+@keyframes badge-shimmer-glitter {
   from { background-position: 0 0, 0 0, 0% 0; }
   to   { background-position: 74px 58px, -106px 82px, 300% 0; }
 }
@@ -23,18 +28,15 @@ body {
   display: inline-block;
   padding: 0.1rem 0.6rem;
   border-radius: 9999px;
-  background-size: 37px 29px, 53px 41px, 300% 100%;
-  animation: badge-shimmer 9s linear infinite;
   text-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
 }
 
 .champ-badge {
-  background-image:
-    radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1px, transparent 2.5px),
-    radial-gradient(circle, rgba(200, 230, 255, 0.9) 0 1px, transparent 2px),
-    linear-gradient(105deg, #b8e0ff 0%, #4dabf7 22%, #7ec8ff 40%, #eaf6ff 50%, #7ec8ff 60%, #228be6 78%, #b8e0ff 100%);
-  box-shadow: inset 0 0 6px rgba(80, 170, 255, 0.65), 0 0 10px rgba(60, 160, 255, 0.75);
-  color: #0b3a66;
+  background-image: linear-gradient(105deg, #c8cdd4 0%, #8e96a3 22%, #e8ebf0 40%, #f7f8fa 50%, #e8ebf0 60%, #9aa3b0 78%, #c8cdd4 100%);
+  background-size: 300% 100%;
+  animation: badge-shimmer 9s linear infinite;
+  box-shadow: inset 0 0 6px rgba(140, 150, 165, 0.55), 0 0 8px rgba(160, 170, 185, 0.55);
+  color: #2a3038;
 }
 
 .leader-badge {
@@ -42,6 +44,8 @@ body {
     radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1px, transparent 2.5px),
     radial-gradient(circle, rgba(255, 255, 255, 0.8) 0 1px, transparent 2px),
     linear-gradient(105deg, #fff1a8 0%, #ffd93d 22%, #ffe98a 40%, #fffbe0 50%, #ffe98a 60%, #ffcb2f 78%, #fff1a8 100%);
+  background-size: 37px 29px, 53px 41px, 300% 100%;
+  animation: badge-shimmer-glitter 9s linear infinite;
   box-shadow: inset 0 0 6px rgba(255, 190, 30, 0.6), 0 0 8px rgba(255, 195, 40, 0.65);
   color: #4a3500;
 }
