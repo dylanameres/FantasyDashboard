@@ -6,7 +6,7 @@ import { avgFinishByManager } from "@/lib/queries";
 import { idFromParam } from "@/lib/links";
 import { pct, pts } from "@/lib/format";
 import type { DraftValue, H2H, ManagerStats, Team, TeamGame } from "@/lib/types";
-import { Delta, Gold, ManagerLink, Section, Table, mgrCell } from "../../components";
+import { Delta, Gold, Section, Table, mgrCell } from "../../components";
 import { LeaderBadge } from "../../manager-link";
 
 export const revalidate = 3600;
@@ -127,12 +127,26 @@ export default async function ManagerProfile({ params }: { params: Promise<{ id:
         {(dominated || nemesis) && (
           <div className="mb-4 grid gap-3 sm:grid-cols-2">
             {dominated && (
-              <Stat label="Most dominated" value={<ManagerLink id={dominated.opp_manager_id} name={who(dominated.opp_manager_id)} />}
-                sub={`${recOf(dominated)} over ${dominated.n} games`} />
+              <Stat
+                label="Most dominated"
+                value={
+                  <Link className="text-blue-700 hover:underline" href={`/compare?a=${encodeURIComponent(id)}&b=${encodeURIComponent(dominated.opp_manager_id)}`}>
+                    {who(dominated.opp_manager_id)}
+                  </Link>
+                }
+                sub={`${recOf(dominated)} over ${dominated.n} games`}
+              />
             )}
             {nemesis && nemesis.opp_manager_id !== dominated?.opp_manager_id && (
-              <Stat label="Nemesis" value={<ManagerLink id={nemesis.opp_manager_id} name={who(nemesis.opp_manager_id)} />}
-                sub={`${recOf(nemesis)} over ${nemesis.n} games`} />
+              <Stat
+                label="Nemesis"
+                value={
+                  <Link className="text-blue-700 hover:underline" href={`/compare?a=${encodeURIComponent(id)}&b=${encodeURIComponent(nemesis.opp_manager_id)}`}>
+                    {who(nemesis.opp_manager_id)}
+                  </Link>
+                }
+                sub={`${recOf(nemesis)} over ${nemesis.n} games`}
+              />
             )}
           </div>
         )}
