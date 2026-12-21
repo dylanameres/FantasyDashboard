@@ -21,12 +21,12 @@ export function Delta({ v }: { v: number | null }) {
   return <span className={`font-medium ${cls}`}>{(v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1)}</span>;
 }
 
-// Gold champion badge (for non-link text such as team names).
+// Champion badge for non-link text (team names). Uses the blue champ style.
 export function Gold({ children }: { children: ReactNode }) {
   return <span className="champ-badge">{children}</span>;
 }
 
-// Pass gold = true for any champion; leading winners (most titles) use the blue leader badge instead.
+// Pass gold = true for any champion; most-titles leaders get the gold leader badge instead.
 export const mgrCell = (id: string, name: string, gold = false) => ({
   sv: name,
   d: <ManagerLink id={id} name={name} gold={gold} />,
