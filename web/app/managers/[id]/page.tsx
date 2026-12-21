@@ -7,6 +7,7 @@ import { idFromParam } from "@/lib/links";
 import { pct, pts } from "@/lib/format";
 import type { DraftValue, H2H, ManagerStats, Team, TeamGame } from "@/lib/types";
 import { Delta, ManagerLink, Section, Table, mgrCell } from "../../components";
+import { Crown } from "../../manager-link";
 
 export const revalidate = 3600;
 
@@ -84,7 +85,7 @@ export default async function ManagerProfile({ params }: { params: Promise<{ id:
     <>
       <div>
         <Link href="/managers" className="text-sm text-zinc-500 hover:text-zinc-900">← All managers</Link>
-        <h1 className="mt-1 text-3xl font-bold">{m.display_name}</h1>
+        <h1 className="mt-1 text-3xl font-bold">{m.display_name} <Crown id={m.manager_id} /></h1>
         <p className="text-sm text-zinc-500">
           {m.seasons} season{m.seasons === 1 ? "" : "s"} · {totalGames} regular-season games
         </p>

@@ -1,6 +1,7 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { managerHref } from "@/lib/links";
+import { ManagerLink } from "./manager-link";
+
+export { ManagerLink };
 
 export { Table } from "./sortable-table";
 
@@ -18,14 +19,6 @@ export function Delta({ v }: { v: number | null }) {
   if (v === null) return <span className="text-zinc-400">—</span>;
   const cls = v > 0 ? "text-green-700" : v < 0 ? "text-red-600" : "text-zinc-500";
   return <span className={`font-medium ${cls}`}>{(v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1)}</span>;
-}
-
-export function ManagerLink({ id, name }: { id: string; name: string }) {
-  return (
-    <Link href={managerHref(id)} className="font-medium text-blue-700 hover:underline">
-      {name}
-    </Link>
-  );
 }
 
 // Table cell that sorts by name but renders as a link.
