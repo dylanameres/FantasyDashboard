@@ -28,13 +28,12 @@ function Spinner() {
 }
 
 export function ManagerLink({ id, name }: { id: string; name: string }) {
+  const crowned = useContext(CrownContext).has(id);
   return (
-    <span className="whitespace-nowrap">
-      <Link href={managerHref(id)} className="font-medium text-blue-700 hover:underline">
-        {name}
-        <Spinner />
-      </Link>
-      {useContext(CrownContext).has(id) && <span className="ml-1" title="Most championships">👑</span>}
-    </span>
+    <Link href={managerHref(id)} className="whitespace-nowrap font-medium text-blue-700 hover:underline">
+      {name}
+      {crowned && <span className="ml-1" title="Most championships">👑</span>}
+      <Spinner />
+    </Link>
   );
 }

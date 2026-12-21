@@ -27,12 +27,13 @@ export function Table({
 }) {
   const [sort, setSort] = useState<{ col: number; dir: 1 | -1 } | null>(null);
 
-  const sorted = useMemo(() => {
-    if (!sort) return rows;
+  const order = useMemo(() => {
+    const idx = rows.map((_, i) => i);
+    if (!sort) return idx;
     const { col, dir } = sort;
-    return [...rows].sort((a, b) => {
-      const x = sortValue(a[col]);
-      const y = sortValue(b[col]);
+    return idx.sort((ia, ib) => {
+      const x = sortValue(rows[ia][col]);
+      const y = sortValue(rows[ib][col]);
       if (x === null && y === null) return 0;
       if (x === null) return 1; // blanks always last
       if (y === null) return -1;
@@ -40,6 +41,7 @@ export function Table({
       return String(x).localeCompare(String(y)) * dir;
     });
   }, [rows, sort]);
+  const sorted = order.map((i) => ({ cells: rows[i] }));
 
   function toggle(col: number) {
     setSort((s) => {
@@ -76,7 +78,7 @@ export function Table({
         <tbody>
           {sorted.map((r, i) => (
             <tr key={i} className="border-t border-zinc-100">
-              {r.map((c, j) => (
+              {r.cells.map((c, j) => (
                 <td key={j} className="px-3 py-2 tabular-nums">{isSv(c) ? c.d : c}</td>
               ))}
             </tr>

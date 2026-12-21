@@ -11,3 +11,30 @@ html {
 body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
+
+/* ---- Champion name badge: glowing, glittery gold ---- */
+@keyframes champ-shimmer {
+  from { background-position: 0 0, 0 0, 0% 0; }
+  to   { background-position: 74px 58px, -106px 82px, 300% 0; }
+}
+
+.champ-badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 9999px;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1px, transparent 2.5px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.8) 0 1px, transparent 2px),
+    linear-gradient(105deg, #fff1a8 0%, #ffd93d 22%, #ffe98a 40%, #fffbe0 50%, #ffe98a 60%, #ffcb2f 78%, #fff1a8 100%);
+  background-size: 37px 29px, 53px 41px, 300% 100%;
+  animation: champ-shimmer 9s linear infinite;
+  box-shadow: inset 0 0 6px rgba(255, 190, 30, 0.6), 0 0 8px rgba(255, 195, 40, 0.65);
+  color: #4a3500;
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
+}
+
+.champ-badge a { color: #7a4a00; }
+
+@media (prefers-reduced-motion: reduce) {
+  .champ-badge { animation: none; }
+}

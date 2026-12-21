@@ -20,7 +20,7 @@ export default async function Home() {
         head={["#", "Manager", "Seasons", "Avg Finish", "Record", "Win %", "PF", "PF / Season", "PA", "Titles", "Playoffs", "Playoff W-L"]}
         rows={rows.map((m, i) => [
           i + 1,
-          mgrCell(m.manager_id, m.display_name),
+          mgrCell(m.manager_id, m.display_name, m.championships > 0),
           m.seasons,
           (() => {
             const f = finish.get(m.manager_id);

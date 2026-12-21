@@ -6,7 +6,7 @@ import { avgFinishByManager } from "@/lib/queries";
 import { idFromParam } from "@/lib/links";
 import { pct, pts } from "@/lib/format";
 import type { DraftValue, H2H, ManagerStats, Team, TeamGame } from "@/lib/types";
-import { Delta, ManagerLink, Section, Table, mgrCell } from "../../components";
+import { Delta, Gold, ManagerLink, Section, Table, mgrCell } from "../../components";
 import { Crown } from "../../manager-link";
 
 export const revalidate = 3600;
@@ -104,7 +104,7 @@ export default async function ManagerProfile({ params }: { params: Promise<{ id:
           head={["Season", "Team", "Record", "PF", "PA", "Finish", "Playoffs"]}
           rows={teams.map((t) => [
             { sv: t.season, d: <Link className="text-blue-600 hover:underline" href={`/seasons/${t.season}`}>{t.season}</Link> },
-            t.name,
+            { sv: t.name, d: t.is_champion ? <Gold>{t.name}</Gold> : t.name },
             { sv: (t.wins + t.ties / 2) / Math.max(1, t.wins + t.losses + t.ties), d: `${t.wins}-${t.losses}${t.ties ? `-${t.ties}` : ""}` },
             { sv: Number(t.points_for), d: pts(t.points_for) },
             { sv: Number(t.points_against), d: pts(t.points_against) },

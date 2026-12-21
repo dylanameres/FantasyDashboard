@@ -22,4 +22,12 @@ export function Delta({ v }: { v: number | null }) {
 }
 
 // Table cell that sorts by name but renders as a link.
-export const mgrCell = (id: string, name: string) => ({ sv: name, d: <ManagerLink id={id} name={name} /> });
+export function Gold({ children }: { children: ReactNode }) {
+  return <span className="champ-badge">{children}</span>;
+}
+
+// Pass gold = true to put the name on a gold champion badge.
+export const mgrCell = (id: string, name: string, gold = false) => ({
+  sv: name,
+  d: gold ? <Gold><ManagerLink id={id} name={name} /></Gold> : <ManagerLink id={id} name={name} />,
+});
