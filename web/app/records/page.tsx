@@ -1,7 +1,7 @@
 import { db, fetchAll } from "@/lib/supabase";
 import { pts } from "@/lib/format";
 import type { Team, TeamGame } from "@/lib/types";
-import { Section, Table } from "../components";
+import { Section, Table, mgrCell } from "../components";
 
 export const revalidate = 3600;
 
@@ -28,19 +28,19 @@ export default async function Records() {
   const seasonLow = [...teams].filter((t) => t.points_for > 0).sort((a, b) => a.points_for - b.points_for);
 
   const gameRow = (g: TeamGame) => [
-    who(g.manager_id), g.team_name, { sv: Number(g.points), d: pts(g.points) }, `vs ${who(g.opp_manager_id)} (${pts(g.opp_points)})`, `${g.season} wk ${g.week}`,
+    mgrCell(g.manager_id, who(g.manager_id)), g.team_name, { sv: Number(g.points), d: pts(g.points) }, `vs ${who(g.opp_manager_id)} (${pts(g.opp_points)})`, `${g.season} wk ${g.week}`,
   ];
   const closeRow = (g: TeamGame) => {
     const m = Math.abs(Number(g.points) - Number(g.opp_points));
     return [
       { sv: m, d: pts(m) },
-      who(g.manager_id), `${pts(g.points)} – ${pts(g.opp_points)}`, who(g.opp_manager_id),
+      mgrCell(g.manager_id, who(g.manager_id)), `${pts(g.points)} – ${pts(g.opp_points)}`, mgrCell(g.opp_manager_id, who(g.opp_manager_id)),
       `${g.season} wk ${g.week}${g.is_playoff ? " (playoffs)" : ""}`,
     ];
   };
   const gh = ["Manager", "Team", "Score", "Opponent", "When"];
   const sh = ["Manager", "Team", "Points", "Record", "Season"];
-  const seasonRow = (t: Team) => [who(t.manager_id), t.name, { sv: Number(t.points_for), d: pts(t.points_for) }, `${t.wins}-${t.losses}`, t.season];
+  const seasonRow = (t: Team) => [mgrCell(t.manager_id, who(t.manager_id)), t.name, { sv: Number(t.points_for), d: pts(t.points_for) }, `${t.wins}-${t.losses}`, t.season];
 
   const sections = [
     { id: "highest-scores", title: "Highest weekly scores", head: gh, rows: byPts.slice(0, 10).map(gameRow) },

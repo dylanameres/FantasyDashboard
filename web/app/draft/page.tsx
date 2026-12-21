@@ -1,7 +1,7 @@
 import { db, fetchAll } from "@/lib/supabase";
 import { pts } from "@/lib/format";
 import type { DraftValue, Team } from "@/lib/types";
-import { Delta, Section, Table } from "../components";
+import { Delta, Section, Table, mgrCell } from "../components";
 
 export const revalidate = 3600;
 
@@ -22,7 +22,8 @@ export default async function DraftAnalysis({ searchParams }: { searchParams: SP
   ]);
   const mname = new Map((mgrs ?? []).map((m) => [m.id as string, m.display_name as string]));
   const teamBy = new Map(teams.map((t) => [`${t.season}-${t.team_id}`, t]));
-  const drafter = (d: DraftValue) => mname.get(teamBy.get(`${d.season}-${d.team_id}`)?.manager_id ?? "") ?? "?";
+  const drafterId = (d: DraftValue) => teamBy.get(`${d.season}-${d.team_id}`)?.manager_id ?? "";
+  const drafter = (d: DraftValue) => mname.get(drafterId(d)) ?? "?";
   const seasons = [...new Set(all.map((d) => d.season))].sort((a, b) => b - a);
 
   // graded picks only (skill positions with a computed expectation), after filters
@@ -35,7 +36,7 @@ export default async function DraftAnalysis({ searchParams }: { searchParams: SP
 
   const pickRow = (d: DraftValue) => [
     `${d.season}`, `${d.round}.${String(d.round_pick).padStart(2, "0")} (#${d.overall_pick})`,
-    drafter(d), d.player_name ?? `#${d.player_id}`, d.position,
+    mgrCell(drafterId(d), drafter(d)), d.player_name ?? `#${d.player_id}`, d.position,
     { sv: Number(d.total_points), d: pts(d.total_points) },
     { sv: Number(d.expected_points ?? 0), d: pts(d.expected_points) },
     { sv: v(d), d: <Delta v={v(d)} /> },
@@ -44,8 +45,10 @@ export default async function DraftAnalysis({ searchParams }: { searchParams: SP
 
   // manager draft grades
   const by = new Map<string, DraftValue[]>();
+  const idByName = new Map<string, string>();
   for (const d of picks) {
     const k = drafter(d);
+    idByName.set(k, drafterId(d));
     by.set(k, [...(by.get(k) ?? []), d]);
   }
   const grades = [...by].map(([name, ds]) => {
@@ -101,7 +104,7 @@ export default async function DraftAnalysis({ searchParams }: { searchParams: SP
         <Table
           head={["Manager", "Picks", "Avg +/- per pick", "Total +/-", "Hit rate", "Best pick", "Worst pick"]}
           rows={grades.map((g) => [
-            g.name, g.n,
+            mgrCell(idByName.get(g.name) ?? "", g.name), g.n,
             { sv: g.avg, d: <Delta v={g.avg} /> },
             { sv: g.total, d: <Delta v={g.total} /> },
             { sv: g.hit, d: `${Math.round(g.hit * 100)}%` },

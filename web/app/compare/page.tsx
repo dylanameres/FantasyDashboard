@@ -3,7 +3,7 @@ import { db, fetchAll } from "@/lib/supabase";
 import { avgFinishByManager } from "@/lib/queries";
 import { pct, pts } from "@/lib/format";
 import type { ManagerStats, TeamGame } from "@/lib/types";
-import { Section, Table } from "../components";
+import { ManagerLink, Section, Table } from "../components";
 
 export const revalidate = 3600;
 
@@ -100,7 +100,7 @@ export default async function Compare({ searchParams }: { searchParams: SP }) {
             <div className="rounded-xl border border-zinc-200 bg-white p-6">
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-center">
                 <div>
-                  <div className="text-lg font-semibold text-blue-700">{ma.display_name}</div>
+                  <div className="text-lg font-semibold"><ManagerLink id={ma.manager_id} name={ma.display_name} /></div>
                   <div className="text-6xl font-bold tabular-nums text-blue-700">{w}</div>
                 </div>
                 <div className="text-sm text-zinc-400">
@@ -108,7 +108,7 @@ export default async function Compare({ searchParams }: { searchParams: SP }) {
                   {t > 0 && <div>{t} tie{t > 1 ? "s" : ""}</div>}
                 </div>
                 <div>
-                  <div className="text-lg font-semibold text-orange-600">{mb.display_name}</div>
+                  <div className="text-lg font-semibold"><ManagerLink id={mb.manager_id} name={mb.display_name} /></div>
                   <div className="text-6xl font-bold tabular-nums text-orange-600">{l}</div>
                 </div>
               </div>

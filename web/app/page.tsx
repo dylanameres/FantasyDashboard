@@ -2,7 +2,7 @@ import { db } from "@/lib/supabase";
 import { pct, pts } from "@/lib/format";
 import type { ManagerStats } from "@/lib/types";
 import { avgFinishByManager } from "@/lib/queries";
-import { Section, Table } from "./components";
+import { Section, Table, mgrCell } from "./components";
 
 export const revalidate = 3600;
 
@@ -20,7 +20,7 @@ export default async function Home() {
         head={["#", "Manager", "Seasons", "Avg Finish", "Record", "Win %", "PF", "PF / Season", "PA", "Titles", "Playoffs", "Playoff W-L"]}
         rows={rows.map((m, i) => [
           i + 1,
-          { sv: m.display_name, d: <span className="font-medium">{m.display_name}</span> },
+          mgrCell(m.manager_id, m.display_name),
           m.seasons,
           (() => {
             const f = finish.get(m.manager_id);

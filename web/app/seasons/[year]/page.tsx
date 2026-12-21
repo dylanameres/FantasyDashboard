@@ -1,7 +1,7 @@
 import { db, fetchAll } from "@/lib/supabase";
 import { pts } from "@/lib/format";
 import type { DraftValue } from "@/lib/types";
-import { Delta, Section, Table } from "../../components";
+import { Delta, Section, Table, mgrCell } from "../../components";
 
 export const revalidate = 3600;
 
@@ -32,7 +32,7 @@ export default async function Season({ params }: Params) {
           head={["Team", "Manager", "Record", "PF", "PA", "Playoffs", "Final"]}
           rows={standings.map((t) => [
             t.name,
-            t.managers?.display_name,
+            mgrCell(t.manager_id, t.managers?.display_name ?? "?"),
             { sv: (t.wins + t.ties / 2) / Math.max(1, t.wins + t.losses + t.ties), d: `${t.wins}-${t.losses}${t.ties ? `-${t.ties}` : ""}` },
             { sv: Number(t.points_for), d: pts(t.points_for) },
             { sv: Number(t.points_against), d: pts(t.points_against) },

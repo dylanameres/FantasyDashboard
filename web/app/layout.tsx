@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 
 const links = [
   ["/", "All-Time"],
+  ["/managers", "Managers"],
   ["/seasons", "Seasons"],
   ["/draft", "Draft"],
   ["/compare", "Compare"],
