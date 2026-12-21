@@ -150,6 +150,68 @@ from team_games
 where manager_id <> opp_manager_id
 group by manager_id, opp_manager_id;
 
+-- ---------------------------------------------------------------- draft analysis
+-- One row per player per season: points while rostered by ANY team, regular season only.
+create or replace view player_seasons with (security_invoker = true) as
+with wk as (
+  select r.season, r.week, r.player_id,
+         max(r.player_name) as player_name, max(r.position) as position,
+         max(r.points) as points
+  from roster_entries r
+  join seasons s on s.year = r.season
+  where r.week <= coalesce(s.regular_season_weeks, 14)
+  group by r.season, r.week, r.player_id
+)
+select season, player_id,
+       max(player_name) as player_name, max(position) as position,
+       coalesce(sum(points), 0) as total_points,
+       count(*) filter (where coalesce(points, 0) <> 0) as games_played,
+       round(coalesce(sum(points), 0) / nullif(count(*) filter (where coalesce(points, 0) <> 0), 0), 2) as ppg
+from wk
+group by season, player_id;
+
+-- Each pick vs. what that draft slot "should" produce.
+--   slot            = how deep in the draft, in rounds (comparable across 12/14-team leagues)
+--   expected        = avg season points of same-position players drafted within +/-1.25 rounds in
+--                     OTHER picks, scaled to this season's scoring level
+--   value_over_exp  = actual points - expected points (positive = steal, negative = bust)
+-- K and D/ST are shown but flagged counts_toward_grade = false (mostly luck).
+create or replace view draft_value with (security_invoker = true) as
+with picks as (
+  select d.season, d.overall_pick, d.round, d.round_pick, d.team_id, d.player_id,
+         coalesce(ps.player_name, d.player_name) as player_name,
+         coalesce(ps.position, d.position) as position,
+         (d.overall_pick - 1)::numeric / s.team_count as slot,
+         coalesce(ps.total_points, 0) as total_points,
+         coalesce(ps.games_played, 0) as games_played,
+         ps.ppg
+  from draft_picks d
+  join seasons s on s.year = d.season
+  left join player_seasons ps on ps.season = d.season and ps.player_id = d.player_id
+), scaled as (
+  select p.*,
+         avg(total_points) filter (where position in ('QB','RB','WR','TE')) over (partition by season) as season_avg
+  from picks p
+), norm as (
+  select s.*, s.total_points / nullif(s.season_avg, 0) as norm_points from scaled s
+), expct as (
+  select a.season, a.overall_pick,
+         avg(b.norm_points) as expected_norm
+  from norm a
+  join norm b on b.position = a.position
+             and abs(b.slot - a.slot) <= 1.25
+             and (b.season, b.overall_pick) <> (a.season, a.overall_pick)
+  group by a.season, a.overall_pick
+)
+select n.season, n.overall_pick, n.round, n.round_pick, n.team_id, n.player_id,
+       n.player_name, n.position, n.games_played, n.ppg,
+       round(n.total_points, 2) as total_points,
+       round(e.expected_norm * n.season_avg, 2) as expected_points,
+       round(n.total_points - e.expected_norm * n.season_avg, 2) as value_over_exp,
+       n.position in ('QB','RB','WR','TE') as counts_toward_grade
+from norm n
+left join expct e on e.season = n.season and e.overall_pick = n.overall_pick;
+
 -- ---------------------------------------------------------------- security
 -- Public read-only on processed data. Writes only via the service-role key (importer).
 -- raw_responses has RLS on with no policy => private.
@@ -170,4 +232,4 @@ grant usage on schema public to anon, authenticated, service_role;
 grant all on all tables in schema public to service_role;
 grant usage, select on all sequences in schema public to service_role;
 grant select on seasons, managers, teams, matchups, draft_picks, roster_entries,
-                team_games, manager_alltime, head_to_head to anon, authenticated;
+                team_games, manager_alltime, head_to_head, player_seasons, draft_value to anon, authenticated;

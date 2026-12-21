@@ -10,3 +10,10 @@ export function Section({ title, children, id }: { title: string; children: Reac
     </section>
   );
 }
+
+// Green for positive, red for negative.
+export function Delta({ v }: { v: number | null }) {
+  if (v === null) return <span className="text-zinc-400">—</span>;
+  const cls = v > 0 ? "text-green-700" : v < 0 ? "text-red-600" : "text-zinc-500";
+  return <span className={`font-medium ${cls}`}>{(v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1)}</span>;
+}

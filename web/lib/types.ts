@@ -19,3 +19,9 @@ export type H2H = {
   manager_id: string; opp_manager_id: string; wins: number; losses: number; ties: number;
   points_for: number; points_against: number;
 };
+export type DraftValue = {
+  season: number; overall_pick: number; round: number; round_pick: number; team_id: number;
+  player_id: number; player_name: string | null; position: string | null;
+  games_played: number; ppg: number | null; total_points: number;
+  expected_points: number | null; value_over_exp: number | null; counts_toward_grade: boolean;
+};

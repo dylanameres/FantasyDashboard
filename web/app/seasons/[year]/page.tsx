@@ -1,6 +1,7 @@
 import { db, fetchAll } from "@/lib/supabase";
 import { pts } from "@/lib/format";
-import { Section, Table } from "../../components";
+import type { DraftValue } from "@/lib/types";
+import { Delta, Section, Table } from "../../components";
 
 export const revalidate = 3600;
 
@@ -10,24 +11,15 @@ export default async function Season({ params }: Params) {
   const year = Number((await params).year);
   const sb = db();
 
-  const [{ data: teams }, { data: picks }, matchups, roster] = await Promise.all([
+  const [{ data: teams }, { data: picks }, matchups] = await Promise.all([
     sb.from("teams").select("*, managers(display_name)").eq("season", year),
-    sb.from("draft_picks").select("*").eq("season", year).order("overall_pick"),
+    sb.from("draft_value").select("*").eq("season", year).order("overall_pick"),
     fetchAll<{ week: number; playoff_tier: string; home_team_id: number; away_team_id: number; home_score: number; away_score: number }>(
       (f, t) => sb.from("matchups").select("*").eq("season", year).order("week").range(f, t)),
-    fetchAll<{ team_id: number; player_id: number; lineup_slot: string; points: number | null }>(
-      (f, t) => sb.from("roster_entries").select("team_id, player_id, lineup_slot, points").eq("season", year).range(f, t)),
   ]);
 
   const name = new Map((teams ?? []).map((t) => [t.team_id, t.name as string]));
   const standings = [...(teams ?? [])].sort((a, b) => b.wins - a.wins || b.points_for - a.points_for);
-
-  // Season points a drafted player produced while in a starting slot (for any team).
-  const started = new Map<number, number>();
-  for (const r of roster) {
-    if (r.lineup_slot === "BE" || r.lineup_slot === "IR") continue;
-    started.set(r.player_id, (started.get(r.player_id) ?? 0) + Number(r.points ?? 0));
-  }
 
   const weeks = [...new Set(matchups.map((m) => m.week))];
 
@@ -51,12 +43,19 @@ export default async function Season({ params }: Params) {
       </Section>
 
       <Section title="Draft">
+        <p className="mb-3 text-sm text-zinc-500">
+          Season pts = regular-season points while rostered. +/- compares that to what players drafted at a similar spot
+          (same position) typically score. <a className="text-blue-600 hover:underline" href="/draft">More draft analysis →</a>
+        </p>
         <Table
           ascFirst={["Pick", "Rd"]}
-          head={["Pick", "Rd", "Team", "Player", "Pos", "Season pts (started)"]}
-          rows={(picks ?? []).map((p) => [
+          head={["Pick", "Rd", "Team", "Player", "Pos", "Season pts", "Expected", "+/-", "PPG"]}
+          rows={((picks ?? []) as DraftValue[]).map((p) => [
             p.overall_pick, p.round, name.get(p.team_id), p.player_name ?? `#${p.player_id}`, p.position,
-            { sv: started.has(p.player_id) ? started.get(p.player_id)! : null, d: started.has(p.player_id) ? pts(started.get(p.player_id)) : "—" },
+            { sv: Number(p.total_points), d: pts(p.total_points) },
+            { sv: p.expected_points === null ? null : Number(p.expected_points), d: p.expected_points === null ? "—" : pts(p.expected_points) },
+            { sv: p.value_over_exp === null ? null : Number(p.value_over_exp), d: <Delta v={p.value_over_exp === null ? null : Number(p.value_over_exp)} /> },
+            { sv: p.ppg === null ? null : Number(p.ppg), d: p.ppg === null ? "—" : pts(p.ppg) },
           ])}
         />
       </Section>
