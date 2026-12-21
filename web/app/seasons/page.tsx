@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/supabase";
-import { Gold, ManagerLink, Section, Table } from "../components";
+import { ManagerLink, Section, Table } from "../components";
 
 export const revalidate = 3600;
 
@@ -19,7 +19,7 @@ export default async function Seasons() {
           return [
             { sv: s.year, d: <Link className="text-blue-600 hover:underline" href={`/seasons/${s.year}`}>{s.year}</Link> },
             s.team_count,
-            c ? <span key="c">🏆 <Gold><ManagerLink id={c.manager_id} name={c.managers?.display_name ?? "?"} /></Gold> ({c.name})</span> : s.is_complete ? "—" : "In progress",
+            c ? <span key="c">🏆 <ManagerLink id={c.manager_id} name={c.managers?.display_name ?? "?"} gold /> ({c.name})</span> : s.is_complete ? "—" : "In progress",
           ];
         })}
       />
