@@ -18,7 +18,13 @@ function sortValue(c: Cell): number | string | null {
   return null;
 }
 
-export function Table({ head, rows, sortable = true }: { head: string[]; rows: Cell[][]; sortable?: boolean }) {
+export function Table({
+  head, rows, sortable = true, ascFirst = [],
+}: {
+  head: string[]; rows: Cell[][]; sortable?: boolean;
+  /** Header names whose first click should sort low -> high (e.g. placement, where 1 is best). */
+  ascFirst?: string[];
+}) {
   const [sort, setSort] = useState<{ col: number; dir: 1 | -1 } | null>(null);
 
   const sorted = useMemo(() => {
@@ -38,7 +44,8 @@ export function Table({ head, rows, sortable = true }: { head: string[]; rows: C
   function toggle(col: number) {
     setSort((s) => {
       if (s?.col === col) return { col, dir: (s.dir * -1) as 1 | -1 };
-      // numbers start high -> low, text starts A -> Z
+      // numbers start high -> low (unless listed in ascFirst), text starts A -> Z
+      if (ascFirst.includes(head[col])) return { col, dir: 1 };
       const first = rows.map((r) => sortValue(r[col])).find((v) => v !== null);
       return { col, dir: typeof first === "string" ? 1 : -1 };
     });

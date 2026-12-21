@@ -16,6 +16,7 @@ export default async function Home() {
     <Section title="All-Time Standings (regular season)">
       <p className="mb-3 text-sm text-zinc-500">Avg Finish is the average final placement (1 = champion) across completed seasons. League size has varied (12–14 teams), so compare with that in mind. Click any column to sort.</p>
       <Table
+        ascFirst={["#", "Avg Finish"]}
         head={["#", "Manager", "Seasons", "Avg Finish", "Record", "Win %", "PF", "PF / Season", "PA", "Titles", "Playoffs", "Playoff W-L"]}
         rows={rows.map((m, i) => [
           i + 1,

@@ -17,7 +17,7 @@ const links = [
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full bg-zinc-50 text-zinc-900">
+      <body className="min-h-full overflow-x-clip bg-zinc-50 text-zinc-900">
         <header className="border-b border-zinc-200 bg-white">
           <nav className="mx-auto flex max-w-5xl items-center gap-6 px-4 py-3">
             <span className="font-bold">🏈 League History</span>

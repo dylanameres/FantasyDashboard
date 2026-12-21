@@ -42,16 +42,32 @@ export default async function Records() {
   const sh = ["Manager", "Team", "Points", "Record", "Season"];
   const seasonRow = (t: Team) => [who(t.manager_id), t.name, { sv: Number(t.points_for), d: pts(t.points_for) }, `${t.wins}-${t.losses}`, t.season];
 
+  const sections = [
+    { id: "highest-scores", title: "Highest weekly scores", head: gh, rows: byPts.slice(0, 10).map(gameRow) },
+    { id: "lowest-scores", title: "Lowest weekly scores", head: gh, rows: lows.slice(0, 10).map(gameRow) },
+    { id: "blowouts", title: "Biggest blowouts", head: gh, rows: margin.slice(0, 10).map(gameRow) },
+    { id: "closest", title: "Closest matchups", head: ["Margin", "Winner", "Score", "Loser", "When"], rows: closest.slice(0, 10).map(closeRow) },
+    { id: "season-high", title: "Highest scoring seasons", head: sh, rows: seasonHigh.slice(0, 10).map(seasonRow) },
+    { id: "season-low", title: "Lowest scoring seasons", head: sh, rows: seasonLow.slice(0, 10).map(seasonRow) },
+  ];
+
   return (
     <>
-      <Section title="Highest weekly scores"><Table head={gh} rows={byPts.slice(0, 10).map(gameRow)} /></Section>
-      <Section title="Lowest weekly scores"><Table head={gh} rows={lows.slice(0, 10).map(gameRow)} /></Section>
-      <Section title="Closest matchups">
-        <Table head={["Margin", "Winner", "Score", "Loser", "When"]} rows={closest.slice(0, 10).map(closeRow)} />
-      </Section>
-      <Section title="Biggest blowouts"><Table head={gh} rows={margin.slice(0, 10).map(gameRow)} /></Section>
-      <Section title="Highest scoring seasons"><Table head={sh} rows={seasonHigh.slice(0, 10).map(seasonRow)} /></Section>
-      <Section title="Lowest scoring seasons"><Table head={sh} rows={seasonLow.slice(0, 10).map(seasonRow)} /></Section>
+      {/* Sub tab bar: sticky, full-bleed, sits just under the main header */}
+      <nav className="sticky top-0 z-10 -mt-8 mx-[calc(50%-50vw)] border-b border-zinc-200 bg-white/95 px-[calc(50vw-50%)] backdrop-blur">
+        <div className="flex gap-5 overflow-x-auto py-2 text-sm">
+          {sections.map((x) => (
+            <a key={x.id} href={`#${x.id}`} className="whitespace-nowrap text-zinc-600 hover:text-zinc-900">
+              {x.title}
+            </a>
+          ))}
+        </div>
+      </nav>
+      {sections.map((x) => (
+        <Section key={x.id} id={x.id} title={x.title}>
+          <Table head={x.head} rows={x.rows} />
+        </Section>
+      ))}
     </>
   );
 }

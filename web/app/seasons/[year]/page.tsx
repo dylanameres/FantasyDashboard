@@ -36,6 +36,7 @@ export default async function Season({ params }: Params) {
       <h1 className="text-2xl font-bold">{year} Season</h1>
       <Section title="Standings">
         <Table
+          ascFirst={["Final"]}
           head={["Team", "Manager", "Record", "PF", "PA", "Playoffs", "Final"]}
           rows={standings.map((t) => [
             t.name,
@@ -51,6 +52,7 @@ export default async function Season({ params }: Params) {
 
       <Section title="Draft">
         <Table
+          ascFirst={["Pick", "Rd"]}
           head={["Pick", "Rd", "Team", "Player", "Pos", "Season pts (started)"]}
           rows={(picks ?? []).map((p) => [
             p.overall_pick, p.round, name.get(p.team_id), p.player_name ?? `#${p.player_id}`, p.position,
