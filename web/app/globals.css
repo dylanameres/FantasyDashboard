@@ -38,3 +38,25 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .champ-badge { animation: none; }
 }
+
+/* ---- Dark mode ----
+   Tailwind v4 colors are CSS variables, so we re-map the palette once here instead of
+   adding dark: variants everywhere. The grays are inverted: "white" becomes the card surface,
+   zinc-50 the page, zinc-900 the main text colour. text-white on a zinc-900 button flips with it. */
+html.dark {
+  color-scheme: dark;
+  --color-white: #18181b;
+  --color-zinc-50: #09090b;
+  --color-zinc-100: #27272a;
+  --color-zinc-200: #3a3a41;
+  --color-zinc-300: #52525b;
+  --color-zinc-400: #8b8b94;
+  --color-zinc-500: #a1a1aa;
+  --color-zinc-600: #b4b4bc;
+  --color-zinc-900: #fafafa;
+  --color-blue-600: #60a5fa;
+  --color-blue-700: #7db4ff;
+  --color-orange-600: #fb923c;
+  --color-green-700: #4ade80;
+  --color-red-600: #f87171;
+}
