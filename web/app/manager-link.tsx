@@ -10,7 +10,7 @@ export function CrownProvider({ ids, children }: { ids: string[]; children: Reac
   return <CrownContext.Provider value={new Set(ids)}>{children}</CrownContext.Provider>;
 }
 
-/** Glowing blue badge for the manager(s) with the most championships. */
+/** Gold badge for the manager(s) with the most championships. */
 export function LeaderBadge({ id, children }: { id: string; children: ReactNode }) {
   const crowned = useContext(CrownContext).has(id);
   return crowned ? (
