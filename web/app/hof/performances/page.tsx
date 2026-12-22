@@ -22,10 +22,11 @@ export default async function HofPerformances() {
     sb.from("managers").select("id, display_name"),
   ]);
   const name = new Map((mgrs ?? []).map((m) => [m.id as string, m.display_name as string]));
+  const champs = new Set(teams.filter((t) => t.is_champion).map((t) => t.manager_id));
   const teamBy = new Map(teams.map((t) => [`${t.season}-${t.team_id}`, t]));
   const ownerOf = (e: Entry) => {
     const t = teamBy.get(`${e.season}-${e.team_id}`);
-    return t ? mgrCell(t.manager_id, name.get(t.manager_id) ?? "?") : "?";
+    return t ? mgrCell(t.manager_id, name.get(t.manager_id) ?? "?", champs.has(t.manager_id)) : "?";
   };
 
   const eh = ["Player", "Pos", "Points", "Manager", "When"];
@@ -38,7 +39,7 @@ export default async function HofPerformances() {
   const byRecord = [...eligible].sort((a, b) => winPct(b) - winPct(a) || b.points_for - a.points_for).slice(0, 10);
   const byPoints = [...eligible].sort((a, b) => b.points_for - a.points_for).slice(0, 10);
   const seasonRow = (t: Team) => [
-    mgrCell(t.manager_id, name.get(t.manager_id) ?? "?", t.is_champion), t.season,
+    mgrCell(t.manager_id, name.get(t.manager_id) ?? "?", champs.has(t.manager_id)), t.season,
     { sv: winPct(t), d: `${t.wins}-${t.losses}${t.ties ? `-${t.ties}` : ""}` },
     { sv: Number(t.points_for), d: pts(t.points_for) },
     { sv: t.final_rank, d: t.is_champion ? "🏆 Champion" : (t.final_rank ?? "—") },
@@ -64,13 +65,13 @@ export default async function HofPerformances() {
         </div>
       </Section>
 
-      <Section title="Greatest team performances">
+      <Section title="Greatest single-game performances">
         <p className="mb-3 text-sm text-zinc-500">Highest weekly scores by a team.</p>
         <Table
           head={["Manager", "Team", "Score", "When"]}
           mobileHide={["Team"]}
           rows={((bestTeamGames.data ?? []) as TeamGame[]).map((g) => [
-            mgrCell(g.manager_id, name.get(g.manager_id) ?? "?"), g.team_name, { sv: Number(g.points), d: pts(g.points) },
+            mgrCell(g.manager_id, name.get(g.manager_id) ?? "?", champs.has(g.manager_id)), g.team_name, { sv: Number(g.points), d: pts(g.points) },
             `${g.season} wk ${g.week}${g.is_playoff ? " (playoffs)" : ""}`,
           ])}
         />
