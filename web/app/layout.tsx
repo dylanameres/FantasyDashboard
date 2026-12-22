@@ -17,6 +17,7 @@ const links = [
   ["/draft", "Draft"],
   ["/compare", "Compare"],
   ["/records", "Records"],
+  ["/hof", "HOF"],
 ];
 
 // Runs before first paint so the page never flashes the wrong theme.
@@ -36,15 +37,25 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <nav className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-1 px-4 pt-3 pb-1 sm:flex-nowrap sm:py-3">
             <span className="order-1 whitespace-nowrap font-bold">🏈 League History</span>
             <div className="order-3 -mx-4 flex w-[calc(100%+2rem)] gap-0 overflow-x-auto px-2 sm:order-2 sm:mx-0 sm:w-auto sm:gap-6 sm:overflow-visible sm:px-0">
-              {links.map(([href, label]) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="whitespace-nowrap rounded-md px-2 py-2 text-[13px] text-zinc-600 hover:text-zinc-900 sm:p-0 sm:text-sm"
-                >
-                  {label}
-                </Link>
-              ))}
+              {links.map(([href, label]) =>
+                href === "/hof" ? (
+                  <Link
+                    key={href}
+                    href={href}
+                    className="hof-shimmer my-1 mr-1 whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold max-sm:-order-1 sm:my-0 sm:text-sm"
+                  >
+                    ✨ {label}
+                  </Link>
+                ) : (
+                  <Link
+                    key={href}
+                    href={href}
+                    className="whitespace-nowrap rounded-md px-2 py-2 text-[13px] text-zinc-600 hover:text-zinc-900 sm:p-0 sm:text-sm"
+                  >
+                    {label}
+                  </Link>
+                ),
+              )}
             </div>
             <ThemeToggle />
           </nav>
