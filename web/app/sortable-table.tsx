@@ -19,12 +19,20 @@ function sortValue(c: Cell): number | string | null {
 }
 
 export function Table({
-  head, rows, sortable = true, ascFirst = [],
+  head, rows, sortable = true, ascFirst = [], mobileHide = [], stickyCol,
 }: {
   head: string[]; rows: Cell[][]; sortable?: boolean;
   /** Header names whose first click should sort low -> high (e.g. placement, where 1 is best). */
   ascFirst?: string[];
+  /** Header names of columns to hide on phones (e.g. a rank column). */
+  mobileHide?: string[];
+  /** Column index that stays pinned on the left while scrolling sideways on phones. Defaults to the first visible column. */
+  stickyCol?: number;
 }) {
+  const pinned = stickyCol ?? Math.max(0, head.findIndex((h) => !mobileHide.includes(h)));
+  const hide = (i: number) => (mobileHide.includes(head[i]) ? "max-sm:hidden " : "");
+  const pin = (i: number, bg: string) =>
+    i === pinned ? `max-sm:sticky max-sm:left-0 max-sm:z-[1] ${bg} max-sm:shadow-[1px_0_0_var(--color-zinc-200)] ` : "";
   const [sort, setSort] = useState<{ col: number; dir: 1 | -1 } | null>(null);
 
   const order = useMemo(() => {
@@ -55,8 +63,8 @@ export function Table({
 
   return (
     <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
-      <table className="w-full text-left text-sm">
-        <thead className="bg-zinc-100 text-xs uppercase text-zinc-500">
+      <table className="w-full text-left text-[13px] sm:text-sm">
+        <thead className="bg-zinc-100 text-[11px] uppercase text-zinc-500 sm:text-xs">
           <tr>
             {head.map((h, i) => {
               const can = sortable && h !== "";
@@ -66,7 +74,7 @@ export function Table({
                   key={i}
                   onClick={can ? () => toggle(i) : undefined}
                   aria-sort={active ? (sort!.dir === 1 ? "ascending" : "descending") : undefined}
-                  className={`px-3 py-2 whitespace-nowrap ${can ? "cursor-pointer select-none hover:text-zinc-900" : ""} ${active ? "text-zinc-900" : ""}`}
+                  className={`${hide(i)}${pin(i, "bg-zinc-100")}px-2.5 py-2.5 whitespace-nowrap sm:px-3 sm:py-2 ${can ? "cursor-pointer select-none hover:text-zinc-900" : ""} ${active ? "text-zinc-900" : ""}`}
                 >
                   {h}
                   {active && <span className="ml-1">{sort!.dir === 1 ? "▲" : "▼"}</span>}
@@ -79,7 +87,7 @@ export function Table({
           {sorted.map((r, i) => (
             <tr key={i} className="border-t border-zinc-100">
               {r.cells.map((c, j) => (
-                <td key={j} className="px-3 py-2 tabular-nums">{isSv(c) ? c.d : c}</td>
+                <td key={j} className={`${hide(j)}${pin(j, "bg-white")}${j === pinned ? "max-sm:max-w-[8.5rem] " : "max-sm:whitespace-nowrap "}px-2.5 py-2 tabular-nums sm:px-3`}>{isSv(c) ? c.d : c}</td>
               ))}
             </tr>
           ))}

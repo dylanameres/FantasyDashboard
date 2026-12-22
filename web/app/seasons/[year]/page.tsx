@@ -49,6 +49,7 @@ export default async function Season({ params }: Params) {
         </p>
         <Table
           ascFirst={["Pick", "Rd"]}
+          stickyCol={3}
           head={["Pick", "Rd", "Team", "Player", "Pos", "Season pts", "Expected", "+/-", "PPG"]}
           rows={((picks ?? []) as DraftValue[]).map((p) => [
             p.overall_pick, p.round, name.get(p.team_id), p.player_name ?? `#${p.player_id}`, p.position,

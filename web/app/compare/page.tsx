@@ -16,7 +16,7 @@ function Tile({ label, a, b }: { label: string; a: ReactNode; b: ReactNode }) {
   return (
     <div className="rounded-lg border border-zinc-200 bg-white p-4">
       <div className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">{label}</div>
-      <div className="flex items-baseline justify-between gap-4 tabular-nums">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm tabular-nums sm:text-base">
         <span className="font-semibold text-blue-700">{a}</span>
         <span className="font-semibold text-orange-600">{b}</span>
       </div>
@@ -47,7 +47,7 @@ export default async function Compare({ searchParams }: { searchParams: SP }) {
     ]);
   }
 
-  const sel = "rounded border border-zinc-300 bg-white px-2 py-1";
+  const sel = "w-full rounded border border-zinc-300 bg-white px-2 py-2 sm:w-auto sm:py-1";
 
   return (
     <Section title="Compare Managers">
@@ -58,7 +58,7 @@ export default async function Compare({ searchParams }: { searchParams: SP }) {
             {managers.map((m) => <option key={m.manager_id} value={m.manager_id}>{m.display_name}</option>)}
           </select>
         ))}
-        <button className="rounded bg-zinc-900 px-3 py-1 text-white">Compare</button>
+        <button className="w-full rounded bg-zinc-900 px-3 py-2 text-white sm:w-auto sm:py-1">Compare</button>
       </form>
 
       {ma && mb && a === b && <p className="text-sm text-zinc-500">Pick two different managers.</p>}
@@ -97,19 +97,19 @@ export default async function Compare({ searchParams }: { searchParams: SP }) {
         return (
           <div className="space-y-6">
             {/* Scoreboard */}
-            <div className="rounded-xl border border-zinc-200 bg-white p-6">
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-center">
+            <div className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-6">
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center sm:gap-4">
                 <div>
-                  <div className="text-lg font-semibold"><ManagerLink id={ma.manager_id} name={ma.display_name} /></div>
-                  <div className="text-6xl font-bold tabular-nums text-blue-700">{w}</div>
+                  <div className="break-words text-base font-semibold sm:text-lg"><ManagerLink id={ma.manager_id} name={ma.display_name} /></div>
+                  <div className="text-5xl font-bold tabular-nums text-blue-700 sm:text-6xl">{w}</div>
                 </div>
                 <div className="text-sm text-zinc-400">
                   <div className="text-2xl font-light">vs</div>
                   {t > 0 && <div>{t} tie{t > 1 ? "s" : ""}</div>}
                 </div>
                 <div>
-                  <div className="text-lg font-semibold"><ManagerLink id={mb.manager_id} name={mb.display_name} /></div>
-                  <div className="text-6xl font-bold tabular-nums text-orange-600">{l}</div>
+                  <div className="break-words text-base font-semibold sm:text-lg"><ManagerLink id={mb.manager_id} name={mb.display_name} /></div>
+                  <div className="text-5xl font-bold tabular-nums text-orange-600 sm:text-6xl">{l}</div>
                 </div>
               </div>
               <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-zinc-100">

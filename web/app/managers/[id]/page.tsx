@@ -118,8 +118,8 @@ export default async function ManagerProfile({ params }: { params: Promise<{ id:
 
       <Section title="Best & worst weeks">
         <div className="grid gap-6 lg:grid-cols-2">
-          <div><h3 className="mb-2 text-sm font-semibold text-green-700">Highest scores</h3><Table sortable={false} head={wh} rows={best.map(weekRow)} /></div>
-          <div><h3 className="mb-2 text-sm font-semibold text-red-600">Lowest scores</h3><Table sortable={false} head={wh} rows={worst.map(weekRow)} /></div>
+          <div className="min-w-0"><h3 className="mb-2 text-sm font-semibold text-green-700">Highest scores</h3><Table sortable={false} head={wh} rows={best.map(weekRow)} /></div>
+          <div className="min-w-0"><h3 className="mb-2 text-sm font-semibold text-red-600">Lowest scores</h3><Table sortable={false} head={wh} rows={worst.map(weekRow)} /></div>
         </div>
       </Section>
 
@@ -175,8 +175,8 @@ export default async function ManagerProfile({ params }: { params: Promise<{ id:
               <Stat label="Picks graded" value={picks.length} />
             </div>
             <div className="grid gap-6 lg:grid-cols-2">
-              <div><h3 className="mb-2 text-sm font-semibold text-green-700">Best picks</h3><Table sortable={false} head={ph} rows={sortedPicks.slice(0, 5).map(pickRow)} /></div>
-              <div><h3 className="mb-2 text-sm font-semibold text-red-600">Worst picks</h3><Table sortable={false} head={ph} rows={sortedPicks.slice(-5).reverse().map(pickRow)} /></div>
+              <div className="min-w-0"><h3 className="mb-2 text-sm font-semibold text-green-700">Best picks</h3><Table sortable={false} head={ph} rows={sortedPicks.slice(0, 5).map(pickRow)} /></div>
+              <div className="min-w-0"><h3 className="mb-2 text-sm font-semibold text-red-600">Worst picks</h3><Table sortable={false} head={ph} rows={sortedPicks.slice(-5).reverse().map(pickRow)} /></div>
             </div>
             <p className="mt-2 text-xs text-zinc-500">
               See the full breakdown on <Link className="text-blue-600 hover:underline" href="/draft">Draft Analysis</Link>.

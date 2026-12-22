@@ -44,7 +44,7 @@ export function ThemeToggle() {
   }
 
   return (
-    <div role="group" aria-label="Theme" className="ml-auto flex overflow-hidden rounded-full border border-zinc-300 text-xs">
+    <div role="group" aria-label="Theme" className="order-2 ml-auto flex overflow-hidden sm:order-3 rounded-full border border-zinc-300 text-xs">
       {OPTIONS.map((o) => (
         <button
           key={o.value}
@@ -52,7 +52,7 @@ export function ThemeToggle() {
           onClick={() => choose(o.value)}
           aria-pressed={pref === o.value}
           title={o.label}
-          className={`px-2.5 py-1 ${pref === o.value ? "bg-zinc-900 text-white" : "text-zinc-500 hover:text-zinc-900"}`}
+          className={`px-3 py-1.5 sm:px-2.5 sm:py-1 ${pref === o.value ? "bg-zinc-900 text-white" : "text-zinc-500 hover:text-zinc-900"}`}
         >
           <span aria-hidden>{o.icon}</span>
           <span className="sr-only">{o.label}</span>

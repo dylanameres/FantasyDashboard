@@ -67,7 +67,7 @@ export default async function DraftAnalysis({ searchParams }: { searchParams: SP
     { sv: ds.filter((d) => v(d) > 0).length / ds.length, d: `${Math.round((ds.filter((d) => v(d) > 0).length / ds.length) * 100)}%` },
   ]);
 
-  const sel = "rounded border border-zinc-300 bg-white px-2 py-1";
+  const sel = "w-full rounded border border-zinc-300 bg-white px-2 py-2 sm:w-auto sm:py-1";
   const pickLabel = (d?: DraftValue) => (d ? `${d.player_name} ${d.season} (${v(d) > 0 ? "+" : "−"}${Math.abs(v(d)).toFixed(0)})` : "—");
 
   return (
@@ -90,14 +90,14 @@ export default async function DraftAnalysis({ searchParams }: { searchParams: SP
           <option value="">All positions</option>
           {POSITIONS.map((p) => <option key={p} value={p}>{p}</option>)}
         </select>
-        <button className="rounded bg-zinc-900 px-3 py-1 text-white">Filter</button>
+        <button className="w-full rounded bg-zinc-900 px-3 py-2 text-white sm:w-auto sm:py-1">Filter</button>
       </form>
 
       <Section title="Best steals">
-        <Table head={ph} rows={byValue.slice(0, 15).map(pickRow)} />
+        <Table stickyCol={3} head={ph} rows={byValue.slice(0, 15).map(pickRow)} />
       </Section>
       <Section title="Biggest busts">
-        <Table head={ph} rows={byValue.slice(-15).reverse().map(pickRow)} />
+        <Table stickyCol={3} head={ph} rows={byValue.slice(-15).reverse().map(pickRow)} />
       </Section>
 
       <Section title="Manager draft grades">

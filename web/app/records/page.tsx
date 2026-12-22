@@ -43,21 +43,21 @@ export default async function Records() {
   const seasonRow = (t: Team) => [mgrCell(t.manager_id, who(t.manager_id)), t.name, { sv: Number(t.points_for), d: pts(t.points_for) }, `${t.wins}-${t.losses}`, t.season];
 
   const sections = [
-    { id: "highest-scores", title: "Highest weekly scores", head: gh, rows: byPts.slice(0, 10).map(gameRow) },
-    { id: "lowest-scores", title: "Lowest weekly scores", head: gh, rows: lows.slice(0, 10).map(gameRow) },
-    { id: "blowouts", title: "Biggest blowouts", head: gh, rows: margin.slice(0, 10).map(gameRow) },
+    { id: "highest-scores", title: "Highest weekly scores", head: gh, hide: ["Team"], rows: byPts.slice(0, 10).map(gameRow) },
+    { id: "lowest-scores", title: "Lowest weekly scores", head: gh, hide: ["Team"], rows: lows.slice(0, 10).map(gameRow) },
+    { id: "blowouts", title: "Biggest blowouts", head: gh, hide: ["Team"], rows: margin.slice(0, 10).map(gameRow) },
     { id: "closest", title: "Closest matchups", head: ["Margin", "Winner", "Score", "Loser", "When"], rows: closest.slice(0, 10).map(closeRow) },
-    { id: "season-high", title: "Highest scoring seasons", head: sh, rows: seasonHigh.slice(0, 10).map(seasonRow) },
-    { id: "season-low", title: "Lowest scoring seasons", head: sh, rows: seasonLow.slice(0, 10).map(seasonRow) },
+    { id: "season-high", title: "Highest scoring seasons", head: sh, hide: ["Team"], rows: seasonHigh.slice(0, 10).map(seasonRow) },
+    { id: "season-low", title: "Lowest scoring seasons", head: sh, hide: ["Team"], rows: seasonLow.slice(0, 10).map(seasonRow) },
   ];
 
   return (
     <>
       {/* Sub tab bar: sticky, full-bleed, sits just under the main header */}
-      <nav className="sticky top-0 z-10 -mt-8 mx-[calc(50%-50vw)] border-b border-zinc-200 bg-white/95 px-[calc(50vw-50%)] backdrop-blur">
-        <div className="flex gap-5 overflow-x-auto py-2 text-sm">
+      <nav className="sticky top-0 z-10 -mt-5 sm:-mt-8 mx-[calc(50%-50vw)] border-b border-zinc-200 bg-white/95 px-[calc(50vw-50%)] backdrop-blur">
+        <div className="flex gap-4 overflow-x-auto py-1 text-sm sm:gap-5 sm:py-2">
           {sections.map((x) => (
-            <a key={x.id} href={`#${x.id}`} className="whitespace-nowrap text-zinc-600 hover:text-zinc-900">
+            <a key={x.id} href={`#${x.id}`} className="whitespace-nowrap py-2 text-zinc-600 hover:text-zinc-900 sm:py-0">
               {x.title}
             </a>
           ))}
@@ -65,7 +65,7 @@ export default async function Records() {
       </nav>
       {sections.map((x) => (
         <Section key={x.id} id={x.id} title={x.title}>
-          <Table head={x.head} rows={x.rows} />
+          <Table head={x.head} rows={x.rows} mobileHide={x.hide} />
         </Section>
       ))}
     </>
