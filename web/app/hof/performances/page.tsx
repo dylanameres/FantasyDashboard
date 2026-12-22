@@ -33,10 +33,17 @@ export default async function HofPerformances() {
     e.player_name ?? "?", e.position, { sv: Number(e.points), d: pts(e.points) }, ownerOf(e), `${e.season} wk ${e.week}`,
   ];
 
-  const bestSeasons = [...teams]
-    .filter((t) => t.wins + t.losses + t.ties > 0)
-    .sort((a, b) => (b.wins + b.ties / 2) / (b.wins + b.losses + b.ties) - (a.wins + a.ties / 2) / (a.wins + a.losses + a.ties) || b.points_for - a.points_for)
-    .slice(0, 10);
+  const eligible = teams.filter((t) => t.wins + t.losses + t.ties > 0);
+  const winPct = (t: Team) => (t.wins + t.ties / 2) / (t.wins + t.losses + t.ties);
+  const byRecord = [...eligible].sort((a, b) => winPct(b) - winPct(a) || b.points_for - a.points_for).slice(0, 10);
+  const byPoints = [...eligible].sort((a, b) => b.points_for - a.points_for).slice(0, 10);
+  const seasonRow = (t: Team) => [
+    mgrCell(t.manager_id, name.get(t.manager_id) ?? "?", t.is_champion), t.season,
+    { sv: winPct(t), d: `${t.wins}-${t.losses}${t.ties ? `-${t.ties}` : ""}` },
+    { sv: Number(t.points_for), d: pts(t.points_for) },
+    { sv: t.final_rank, d: t.is_champion ? "🏆 Champion" : (t.final_rank ?? "—") },
+  ];
+  const sh = ["Manager", "Season", "Record", "PF", "Finish"];
 
   return (
     <>
@@ -70,18 +77,18 @@ export default async function HofPerformances() {
       </Section>
 
       <Section title="Greatest seasons">
-        <p className="mb-3 text-sm text-zinc-500">Best regular-season records (ties broken by points scored).</p>
-        <Table
-          ascFirst={["Finish"]}
-          mobileHide={["Team"]}
-          head={["Manager", "Team", "Season", "Record", "PF", "Finish"]}
-          rows={bestSeasons.map((t) => [
-            mgrCell(t.manager_id, name.get(t.manager_id) ?? "?", t.is_champion), t.name, t.season,
-            { sv: (t.wins + t.ties / 2) / (t.wins + t.losses + t.ties), d: `${t.wins}-${t.losses}${t.ties ? `-${t.ties}` : ""}` },
-            { sv: Number(t.points_for), d: pts(t.points_for) },
-            { sv: t.final_rank, d: t.is_champion ? "🏆 Champion" : (t.final_rank ?? "—") },
-          ])}
-        />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="min-w-0">
+            <h3 className="mb-1 text-sm font-semibold text-purple-700 dark:text-purple-300">By record</h3>
+            <p className="mb-2 text-xs text-zinc-500">Best regular-season records (ties broken by points scored).</p>
+            <Table ascFirst={["Finish"]} head={sh} rows={byRecord.map(seasonRow)} />
+          </div>
+          <div className="min-w-0">
+            <h3 className="mb-1 text-sm font-semibold text-purple-700 dark:text-purple-300">By points for</h3>
+            <p className="mb-2 text-xs text-zinc-500">Most points scored in a regular season.</p>
+            <Table ascFirst={["Finish"]} head={sh} rows={byPoints.map(seasonRow)} />
+          </div>
+        </div>
       </Section>
     </>
   );
