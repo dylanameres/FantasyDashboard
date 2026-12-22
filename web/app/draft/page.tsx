@@ -38,7 +38,7 @@ export default async function DraftAnalysis({ searchParams }: { searchParams: SP
     `${d.season}`, `${d.round}.${String(d.round_pick).padStart(2, "0")} (#${d.overall_pick})`,
     mgrCell(drafterId(d), drafter(d)), d.player_name ?? `#${d.player_id}`, d.position,
     { sv: Number(d.total_points), d: pts(d.total_points) },
-    { sv: Number(d.expected_points ?? 0), d: pts(d.expected_points) },
+    { sv: Number(d.expected_points ?? 0), d: <span title={`Based on ${d.comparison_n ?? 0} similar picks`}>{pts(d.expected_points)}</span> },
     { sv: v(d), d: <Delta v={v(d)} /> },
   ];
   const ph = ["Season", "Pick", "Drafted by", "Player", "Pos", "Season pts", "Expected", "+/-"];
@@ -76,7 +76,7 @@ export default async function DraftAnalysis({ searchParams }: { searchParams: SP
         <h1 className="text-2xl font-bold">Draft Analysis</h1>
         <p className="mt-1 text-sm text-zinc-500">
           Each pick is compared with what players of the same position drafted at a similar spot typically score
-          (scaled to that season). +/- is season points above (+) or below (−) that expectation. QB/RB/WR/TE only —
+          (a fitted trend line, scaled to that season; hover Expected to see how many picks it is based on). +/- is season points above (+) or below (−) that expectation. QB/RB/WR/TE only —
           kickers and defenses are mostly luck. Picks who never reached a roster count as 0 points.
         </p>
       </div>

@@ -53,7 +53,7 @@ export default async function Season({ params }: Params) {
           rows={((picks ?? []) as DraftValue[]).map((p) => [
             p.overall_pick, p.round, name.get(p.team_id), p.player_name ?? `#${p.player_id}`, p.position,
             { sv: Number(p.total_points), d: pts(p.total_points) },
-            { sv: p.expected_points === null ? null : Number(p.expected_points), d: p.expected_points === null ? "—" : pts(p.expected_points) },
+            { sv: p.expected_points === null ? null : Number(p.expected_points), d: p.expected_points === null ? "—" : <span title={`Based on ${p.comparison_n ?? 0} similar picks`}>{pts(p.expected_points)}</span> },
             { sv: p.value_over_exp === null ? null : Number(p.value_over_exp), d: <Delta v={p.value_over_exp === null ? null : Number(p.value_over_exp)} /> },
             { sv: p.ppg === null ? null : Number(p.ppg), d: p.ppg === null ? "—" : pts(p.ppg) },
           ])}

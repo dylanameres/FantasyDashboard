@@ -1,0 +1,4 @@
+{
+  "_comment": "Force a specific team in a specific season to belong to a manager. Format: \"season:team_id\": \"manager member id\". Use when someone else's account managed a team (e.g. a stand-in).",
+  "2020:4": "{DF796451-D00B-43E2-AE63-74052F737E66}"
+}

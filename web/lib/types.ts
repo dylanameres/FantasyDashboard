@@ -23,5 +23,5 @@ export type DraftValue = {
   season: number; overall_pick: number; round: number; round_pick: number; team_id: number;
   player_id: number; player_name: string | null; position: string | null;
   games_played: number; ppg: number | null; total_points: number;
-  expected_points: number | null; value_over_exp: number | null; counts_toward_grade: boolean;
+  expected_points: number | null; comparison_n: number | null; value_over_exp: number | null; counts_toward_grade: boolean;
 };

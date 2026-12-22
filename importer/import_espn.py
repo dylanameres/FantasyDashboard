@@ -28,6 +28,8 @@ SB_HEADERS = {
 }
 ALIASES = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "manager_aliases.json"))).items()
            if not k.startswith("_")}
+TEAM_OVERRIDES = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "team_overrides.json"))).items()
+                  if not k.startswith("_")}
 ESPN = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl"
 
 POSITIONS = {1: "QB", 2: "RB", 3: "WR", 4: "TE", 5: "K", 16: "D/ST"}
@@ -136,6 +138,11 @@ def import_season(year, skip_rosters):
     mgr_rows = {}
     for t in data["teams"]:
         mid = t.get("primaryOwner") or (t.get("owners") or [None])[0]
+        override = TEAM_OVERRIDES.get(f"{year}:{t['id']}")
+        if override:
+            # Someone else ran this team that year; the real owner already exists as a manager row.
+            t["_manager"] = override
+            continue
         mid = ALIASES.get(mid, mid)
         t["_manager"] = mid
         m = members.get(mid) or members.get(t.get("primaryOwner")) or {}

@@ -123,7 +123,7 @@ with rec as (
   from team_games group by manager_id
 ), tm as (
   select manager_id,
-    count(*) as seasons,
+    count(distinct season) as seasons,
     count(*) filter (where is_champion) as championships,
     count(*) filter (where made_playoffs) as playoff_appearances,
     min(final_rank) as best_finish
@@ -172,11 +172,16 @@ group by season, player_id;
 
 -- Each pick vs. what that draft slot "should" produce.
 --   slot            = how deep in the draft, in rounds (comparable across 12/14-team leagues)
---   expected        = avg season points of same-position players drafted within +/-1.25 rounds in
---                     OTHER picks, scaled to this season's scoring level
+--   expected        = a local linear fit of season points vs. draft slot, per position, using OTHER picks
+--                     within +/-1.5 rounds, evaluated at this pick's slot, scaled to this season's scoring.
+--                     (A plain neighborhood average is biased low for the first picks and high for the
+--                     last ones, because the window is one-sided there; the linear fit removes that.)
+--                     Falls back to the plain average when fewer than 6 comparison picks exist.
+--   comparison_n    = number of comparison picks behind the expected value
 --   value_over_exp  = actual points - expected points (positive = steal, negative = bust)
 -- K and D/ST are shown but flagged counts_toward_grade = false (mostly luck).
-create or replace view draft_value with (security_invoker = true) as
+drop view if exists draft_value;
+create view draft_value with (security_invoker = true) as
 with picks as (
   select d.season, d.overall_pick, d.round, d.round_pick, d.team_id, d.player_id,
          coalesce(ps.player_name, d.player_name) as player_name,
@@ -196,21 +201,28 @@ with picks as (
   select s.*, s.total_points / nullif(s.season_avg, 0) as norm_points from scaled s
 ), expct as (
   select a.season, a.overall_pick,
-         avg(b.norm_points) as expected_norm
+         count(*) as comparison_n,
+         avg(b.norm_points) as avg_norm,
+         regr_intercept(b.norm_points, b.slot - a.slot) as fit_norm
   from norm a
   join norm b on b.position = a.position
-             and abs(b.slot - a.slot) <= 1.25
+             and abs(b.slot - a.slot) <= 1.5
              and (b.season, b.overall_pick) <> (a.season, a.overall_pick)
   group by a.season, a.overall_pick
+), fitted as (
+  select season, overall_pick, comparison_n,
+         case when comparison_n >= 6 and fit_norm is not null then greatest(fit_norm, 0)::numeric else avg_norm end as expected_norm
+  from expct
 )
 select n.season, n.overall_pick, n.round, n.round_pick, n.team_id, n.player_id,
        n.player_name, n.position, n.games_played, n.ppg,
+       e.comparison_n,
        round(n.total_points, 2) as total_points,
        round(e.expected_norm * n.season_avg, 2) as expected_points,
        round(n.total_points - e.expected_norm * n.season_avg, 2) as value_over_exp,
        n.position in ('QB','RB','WR','TE') as counts_toward_grade
 from norm n
-left join expct e on e.season = n.season and e.overall_pick = n.overall_pick;
+left join fitted e on e.season = n.season and e.overall_pick = n.overall_pick;
 
 -- ---------------------------------------------------------------- security
 -- Public read-only on processed data. Writes only via the service-role key (importer).
