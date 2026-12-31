@@ -129,6 +129,40 @@ def main():
             items += [{"season": y, "trade_id": tid, "player_id": p, "from_team_id": t["teamId"], "to_team_id": u} for p in out]
             items += [{"season": y, "trade_id": tid, "player_id": p, "from_team_id": u, "to_team_id": t["teamId"]} for p in inn]
             inferred += 1
+        # Chains: a player can pass through a middle team inside one week (X -> Z -> Y), which a week-to-week
+        # snapshot shows as X -> Y. Spot unexplained direct moves and route them through the middle team.
+        meta = {t["trade_id"]: t for t in trades}
+        for wk in sorted({t["week"] for t in trades if t["week"] and t["week"] >= 2}):
+            a, b = wk - 1, wk
+            if a not in R or b not in R:
+                continue
+            wk_trades = [t["trade_id"] for t in trades if t["week"] == wk]
+            claimed = {i["player_id"] for i in items if i["trade_id"] in wk_trades}
+            left = {p: (R[a][p], R[b][p]) for p in R[a] if p in R[b] and R[a][p] != R[b][p] and p not in claimed}
+            for p, (x, yy) in list(left.items()):
+                if p not in left:
+                    continue
+                for tid in wk_trades:
+                    teams_in = {i["from_team_id"] for i in items if i["trade_id"] == tid} | {i["to_team_id"] for i in items if i["trade_id"] == tid}
+                    if yy not in teams_in or len(teams_in) != 2:
+                        continue
+                    z = next(iter(teams_in - {yy}))
+                    back = [q for q, (qf, qt) in left.items() if qf == z and qt == x]
+                    forth = [q for q, (qf, qt) in left.items() if qf == x and qt == z]
+                    if z == x or not back or forth:
+                        continue
+                    # z sent `back` to x and passed p on to yy: add Z->Y leg to the existing trade, X<->Z as its own trade
+                    chain_id = f"chain-{y}-{wk}-{x}-{z}"
+                    trades.append({"season": y, "trade_id": chain_id, "week": wk, "inferred": True, "has_picks": False,
+                                   "trade_date": meta[tid].get("trade_date")})
+                    moved_here = [q for q, (qf, qt) in left.items() if qf == x and qt == yy and q == p]
+                    items.append({"season": y, "trade_id": tid, "player_id": p, "from_team_id": z, "to_team_id": yy})
+                    items.append({"season": y, "trade_id": chain_id, "player_id": p, "from_team_id": x, "to_team_id": z})
+                    items.extend({"season": y, "trade_id": chain_id, "player_id": q, "from_team_id": z, "to_team_id": x} for q in back)
+                    for q in moved_here + back:
+                        left.pop(q, None)
+                    inferred += 1
+                    break
         print(f"{y}: {len(txs)} transactions, {len(trades)} accepted trades, {len(items)} players moved ({inferred} reconstructed from rosters)")
         # replace this season's trades so earlier bad runs don't linger
         ie.requests.delete(f"{ie.SB_URL}/trades", params={"season": f"eq.{y}"}, headers=ie.SB_HEADERS, timeout=60)
