@@ -47,7 +47,7 @@ def infer_swap(R, team, week, used):
             if out and inn and (best is None or len(out) + len(inn) > best[0]):
                 best = (len(out) + len(inn), u, out, inn)
         if best:
-            return best
+            return best + (a, b)
     return None
 
 
@@ -111,12 +111,14 @@ def main():
              and t.get("relatedTransactionId") and t["relatedTransactionId"] not in known and (t.get("scoringPeriodId") or 0) >= 2),
             key=lambda t: t.get("proposedDate") or 0)
         inferred = 0
+        eff = {}  # trade_id -> roster week the trade actually showed up in
         for t in stubs:
             week = t["scoringPeriodId"]
             res = infer_swap(R, t["teamId"], week, used_by_week[week])
             if not res:
                 continue
-            _, u, out, inn = res
+            _, u, out, inn, wa, wb = res
+            eff[t["relatedTransactionId"]] = wb
             key = frozenset([(p, t["teamId"], u) for p in out] + [(p, u, t["teamId"]) for p in inn])
             if key in seen:
                 continue
@@ -132,11 +134,11 @@ def main():
         # Chains: a player can pass through a middle team inside one week (X -> Z -> Y), which a week-to-week
         # snapshot shows as X -> Y. Spot unexplained direct moves and route them through the middle team.
         meta = {t["trade_id"]: t for t in trades}
-        for wk in sorted({t["week"] for t in trades if t["week"] and t["week"] >= 2}):
+        for wk in sorted({eff.get(t["trade_id"], t["week"]) for t in trades if (eff.get(t["trade_id"], t["week"]) or 0) >= 2}):
             a, b = wk - 1, wk
             if a not in R or b not in R:
                 continue
-            wk_trades = [t["trade_id"] for t in trades if t["week"] == wk]
+            wk_trades = [t["trade_id"] for t in trades if eff.get(t["trade_id"], t["week"]) == wk]
             claimed = {i["player_id"] for i in items if i["trade_id"] in wk_trades}
             left = {p: (R[a][p], R[b][p]) for p in R[a] if p in R[b] and R[a][p] != R[b][p] and p not in claimed}
             for p, (x, yy) in list(left.items()):
@@ -149,7 +151,17 @@ def main():
                     z = next(iter(teams_in - {yy}))
                     back = [q for q, (qf, qt) in left.items() if qf == z and qt == x]
                     forth = [q for q, (qf, qt) in left.items() if qf == x and qt == z]
-                    if z == x or not back or forth:
+                    if z == x:
+                        continue
+                    xz = next((t2 for t2 in wk_trades if t2 != tid and
+                               ({i["from_team_id"] for i in items if i["trade_id"] == t2} | {i["to_team_id"] for i in items if i["trade_id"] == t2}) == {x, z}), None)
+                    if xz:  # the X<->Z trade is already known: just add the pass-through legs
+                        items.append({"season": y, "trade_id": xz, "player_id": p, "from_team_id": x, "to_team_id": z})
+                        items.append({"season": y, "trade_id": tid, "player_id": p, "from_team_id": z, "to_team_id": yy})
+                        left.pop(p, None)
+                        inferred += 1
+                        break
+                    if not back or forth:
                         continue
                     # z sent `back` to x and passed p on to yy: add Z->Y leg to the existing trade, X<->Z as its own trade
                     chain_id = f"chain-{y}-{wk}-{x}-{z}"
