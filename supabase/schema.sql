@@ -280,9 +280,33 @@ create policy "public read" on trade_items for select using (true);
 grant select on trades, trade_items to anon, authenticated;
 grant all on trades, trade_items to service_role;
 
--- Per traded player: what they scored in a starting spot for the team that RECEIVED them,
--- from the trade week onward (this season only).
-create or replace view trade_item_values with (security_invoker = true) as
+-- Per traded player: rest-of-season production, regardless of who rosters him afterwards
+-- (later trades/drops don't change a deal's grade).
+--   ros_points = points in the games he played (points > 0) from the trade week on, this season
+--   value      = points above replacement: each game minus what a replacement-level player at his
+--                position averages that season. Replacement = the Nth best ppg at the position
+--                (QB 13, RB 30, WR 36, TE 13, K 13, D/ST 13), so QBs don't look better just because they score more.
+drop view if exists trade_item_values;
+create view trade_item_values with (security_invoker = true) as
+with pw as (
+  select season, week, player_id, max(points) as points, max(position) as position
+  from roster_entries where week > 0 and points is not null
+  group by season, week, player_id
+),
+season_ppg as (
+  select season, player_id, position, avg(points) filter (where points > 0) as ppg
+  from pw group by season, player_id, position
+  having count(*) filter (where points > 0) >= 4
+),
+ranked as (
+  select *, row_number() over (partition by season, position order by ppg desc) as rk from season_ppg
+),
+repl as (
+  select r.season, r.position, r.ppg as repl_ppg
+  from ranked r
+  join (values ('QB', 13), ('RB', 30), ('WR', 36), ('TE', 13), ('K', 13), ('D/ST', 13)) v(pos, n)
+    on v.pos = r.position and v.n = r.rk
+)
 select ti.season, ti.trade_id, ti.player_id,
        coalesce(
          (select r.player_name from roster_entries r where r.player_id = ti.player_id and r.player_name is not null limit 1),
@@ -293,12 +317,12 @@ select ti.season, ti.trade_id, ti.player_id,
          (select d.position from draft_picks d where d.player_id = ti.player_id and d.position is not null limit 1)
        ) as position,
        ti.from_team_id, ti.to_team_id,
-       coalesce(sum(r.points) filter (where r.lineup_slot not in ('BE','IR')), 0) as points_for_receiver,
-       count(r.week) filter (where r.lineup_slot not in ('BE','IR')) as starts
+       coalesce(sum(pw.points) filter (where pw.points > 0), 0) as ros_points,
+       count(*) filter (where pw.points > 0) as games,
+       coalesce(sum(pw.points - coalesce(rp.repl_ppg, 0)) filter (where pw.points > 0), 0) as value
 from trade_items ti
 join trades t on t.season = ti.season and t.trade_id = ti.trade_id
-left join roster_entries r
-  on r.season = ti.season and r.player_id = ti.player_id and r.team_id = ti.to_team_id
- and r.week >= coalesce(t.week, 1)
+left join pw on pw.season = ti.season and pw.player_id = ti.player_id and pw.week >= coalesce(t.week, 1)
+left join repl rp on rp.season = pw.season and rp.position = pw.position
 group by ti.season, ti.trade_id, ti.player_id, ti.from_team_id, ti.to_team_id;
 grant select on trade_item_values to anon, authenticated, service_role;

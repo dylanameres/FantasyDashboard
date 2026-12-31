@@ -126,7 +126,7 @@ def main():
             used_by_week[week].update(out + inn)
             tid = t["relatedTransactionId"]
             ts = t.get("proposedDate")
-            trades.append({"season": y, "trade_id": tid, "week": week, "inferred": True, "has_picks": False,
+            trades.append({"season": y, "trade_id": tid, "week": wb, "inferred": True, "has_picks": False,
                            "trade_date": dt.datetime.fromtimestamp(ts / 1000, dt.timezone.utc).isoformat() if ts else None})
             items += [{"season": y, "trade_id": tid, "player_id": p, "from_team_id": t["teamId"], "to_team_id": u} for p in out]
             items += [{"season": y, "trade_id": tid, "player_id": p, "from_team_id": u, "to_team_id": t["teamId"]} for p in inn]

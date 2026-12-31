@@ -6,7 +6,7 @@ import { ManagerLink } from "../manager-link";
 export const revalidate = 3600;
 
 type Trade = { season: number; trade_id: string; week: number | null; trade_date: string | null; has_picks: boolean; inferred?: boolean };
-type Item = { season: number; trade_id: string; player_id: number; player_name: string | null; position: string | null; from_team_id: number; to_team_id: number; points_for_receiver: number; starts: number };
+type Item = { season: number; trade_id: string; player_id: number; player_name: string | null; position: string | null; from_team_id: number; to_team_id: number; ros_points: number; games: number; value: number };
 type Team = { season: number; team_id: number; name: string; manager_id: string };
 
 export default async function Trades() {
@@ -27,14 +27,20 @@ export default async function Trades() {
     const sides = ids.map((id) => {
       const got = its.filter((i) => i.to_team_id === id);
       const gave = its.filter((i) => i.from_team_id === id);
-      const net = got.reduce((s, i) => s + Number(i.points_for_receiver), 0) - gave.reduce((s, i) => s + Number(i.points_for_receiver), 0);
+      const net = got.reduce((s, i) => s + Number(i.value), 0) - gave.reduce((s, i) => s + Number(i.value), 0);
       return { id, team: teamBy.get(`${t.season}-${id}`), got, gave, net };
     }).sort((a, b) => b.net - a.net);
     return { t, sides, margin: sides.length ? sides[0].net - sides[sides.length - 1].net : 0 };
   }).filter((r) => r.sides.length >= 2)
     .sort((a, b) => b.t.season - a.t.season || (b.t.week ?? 0) - (a.t.week ?? 0));
 
-  const names = (xs: Item[]) => xs.map((i) => `${i.player_name ?? `#${i.player_id}`} (${pts(i.points_for_receiver)})`).join(", ") || "—";
+  const names = (xs: Item[]) =>
+    xs.length === 0 ? "—" : xs.map((i, k) => (
+      <span key={i.player_id} title={`${pts(i.ros_points)} pts in ${i.games} games after the trade`}>
+        {k > 0 ? ", " : ""}{i.player_name ?? `#${i.player_id}`} {i.position ? `(${i.position}) ` : ""}
+        <span className={Number(i.value) >= 0 ? "text-green-700" : "text-red-600"}>{Number(i.value) >= 0 ? "+" : "−"}{pts(Math.abs(Number(i.value)))}</span>
+      </span>
+    ));
 
   // Manager leaderboard: total net across all their trades.
   const byMgr = new Map<string, { n: number; wins: number; net: number }>();
@@ -60,13 +66,15 @@ export default async function Trades() {
     <>
       <h1 className="text-2xl font-bold">Trade Rater</h1>
       <p className="text-sm text-zinc-500">
-        Each side is scored by the points it got from incoming players (while starting for it) minus the points the players it sent away scored for the other team,
-        from the trade onward, that season only. ESPN only gives full trade details for trades involving the account that runs the importer, so the rest are matched from weekly rosters (marked “from rosters”).
+        Each player is valued by what he scored the rest of that season (from the trade on), no matter who owned him afterwards, so later trades or drops never change a deal&apos;s grade.
+        Points are measured against a replacement-level player at the same position (the 13th QB/TE/K/D-ST, 30th RB, 36th WR by points per game),
+        so a QB isn&apos;t rated higher just because QBs score more. A side&apos;s total is what it got minus what it gave up.
+        ESPN only gives full trade details for trades involving the account that runs the importer, so the rest are matched from weekly rosters (marked “from rosters”).
       </p>
 
       <Section title="Best trade-makers">
         <Table
-          head={["Manager", "Trades", "Won", "Net pts"]}
+          head={["Manager", "Trades", "Won", "Net value"]}
           rows={[...byMgr].map(([id, e]) => [
             mgrCell(id, who.get(id) ?? "?"), e.n, { sv: e.wins, d: `${e.wins}` }, { sv: e.net, d: <Delta v={e.net} /> },
           ])}
