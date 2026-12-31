@@ -68,7 +68,7 @@ export default async function Trades() {
       <p className="text-sm text-zinc-500">
         Each player is valued by what he scored the rest of that season (from the trade on), no matter who owned him afterwards, so later trades or drops never change a deal&apos;s grade.
         Points are measured against a replacement-level player at the same position (the 13th QB/TE/K/D-ST, 30th RB, 36th WR by points per game),
-        so a QB isn&apos;t rated higher just because QBs score more. A side&apos;s total is what it got minus what it gave up.
+        so a QB isn&apos;t rated higher just because QBs score more. A player below replacement level counts as 0 (he would just be dropped), never as a negative. A side&apos;s total is what it got minus what it gave up.
         ESPN only gives full trade details for trades involving the account that runs the importer, so the rest are matched from weekly rosters (marked “from rosters”).
       </p>
 

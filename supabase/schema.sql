@@ -284,7 +284,8 @@ grant all on trades, trade_items to service_role;
 -- (later trades/drops don't change a deal's grade).
 --   ros_points = points in the games he played (points > 0) from the trade week on, this season
 --   value      = points above replacement: each game minus what a replacement-level player at his
---                position averages that season. Replacement = the Nth best ppg at the position
+--                position averages that season, floored at 0 (a player worse than replacement is just
+--                dropped, he never counts against a side). Replacement = the Nth best ppg at the position
 --                (QB 13, RB 30, WR 36, TE 13, K 13, D/ST 13), so QBs don't look better just because they score more.
 drop view if exists trade_item_values;
 create view trade_item_values with (security_invoker = true) as
@@ -319,7 +320,7 @@ select ti.season, ti.trade_id, ti.player_id,
        ti.from_team_id, ti.to_team_id,
        coalesce(sum(pw.points) filter (where pw.points > 0), 0) as ros_points,
        count(*) filter (where pw.points > 0) as games,
-       coalesce(sum(pw.points - coalesce(rp.repl_ppg, 0)) filter (where pw.points > 0), 0) as value
+       greatest(coalesce(sum(pw.points - coalesce(rp.repl_ppg, 0)) filter (where pw.points > 0), 0), 0) as value
 from trade_items ti
 join trades t on t.season = ti.season and t.trade_id = ti.trade_id
 left join pw on pw.season = ti.season and pw.player_id = ti.player_id and pw.week >= coalesce(t.week, 1)
