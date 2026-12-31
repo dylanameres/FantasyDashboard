@@ -283,10 +283,11 @@ grant all on trades, trade_items to service_role;
 -- Per traded player: rest-of-season production, regardless of who rosters him afterwards
 -- (later trades/drops don't change a deal's grade).
 --   ros_points = points in the games he played (points > 0) from the trade week on, this season
---   value      = points above replacement: each game minus what a replacement-level player at his
---                position averages that season, floored at 0 (a player worse than replacement is just
---                dropped, he never counts against a side). Replacement = the Nth best ppg at the position
---                (QB 13, RB 30, WR 36, TE 13, K 13, D/ST 13), so QBs don't look better just because they score more.
+--   value      = games * softplus(ppg - replacement_ppg), with a 1.5 ppg smoothing width.
+--                Replacement = the Nth best ppg at his position that season (QB 13, RB 30, WR 36, TE 13,
+--                K 13, D/ST 13), so QBs don't look better just because they score more.
+--                softplus ~ (ppg - replacement) for good players, but never goes below 0: a below-replacement
+--                player is worth a little (better scrubs still rank above worse ones) and never hurts a side.
 drop view if exists trade_item_values;
 create view trade_item_values with (security_invoker = true) as
 with pw as (
@@ -320,7 +321,11 @@ select ti.season, ti.trade_id, ti.player_id,
        ti.from_team_id, ti.to_team_id,
        coalesce(sum(pw.points) filter (where pw.points > 0), 0) as ros_points,
        count(*) filter (where pw.points > 0) as games,
-       greatest(coalesce(sum(pw.points - coalesce(rp.repl_ppg, 0)) filter (where pw.points > 0), 0), 0) as value
+       case when count(*) filter (where pw.points > 0) = 0 then 0 else
+         count(*) filter (where pw.points > 0) * 1.5 * ln(1 + exp((
+           sum(pw.points) filter (where pw.points > 0) / count(*) filter (where pw.points > 0) - coalesce(max(rp.repl_ppg), 0)
+         ) / 1.5))
+       end as value
 from trade_items ti
 join trades t on t.season = ti.season and t.trade_id = ti.trade_id
 left join pw on pw.season = ti.season and pw.player_id = ti.player_id and pw.week >= coalesce(t.week, 1)

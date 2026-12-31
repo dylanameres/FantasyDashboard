@@ -68,7 +68,7 @@ export default async function Trades() {
       <p className="text-sm text-zinc-500">
         Each player is valued by what he scored the rest of that season (from the trade on), no matter who owned him afterwards, so later trades or drops never change a deal&apos;s grade.
         Points are measured against a replacement-level player at the same position (the 13th QB/TE/K/D-ST, 30th RB, 36th WR by points per game),
-        so a QB isn&apos;t rated higher just because QBs score more. A player below replacement level counts as 0 (he would just be dropped), never as a negative. A side&apos;s total is what it got minus what it gave up.
+        so a QB isn&apos;t rated higher just because QBs score more. A player below replacement is worth only a little (a slightly better scrub still ranks above a worse one) and never counts against his side. A side&apos;s total is what it got minus what it gave up.
         ESPN only gives full trade details for trades involving the account that runs the importer, so the rest are matched from weekly rosters (marked “from rosters”).
       </p>
 
@@ -88,12 +88,12 @@ export default async function Trades() {
               <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-sm">
                 <span className="font-medium">{t.season}{t.week ? ` · wk ${t.week}` : ""}{t.has_picks ? " · includes picks" : ""}{t.inferred ? <span title="ESPN hides trade details for trades you are not part of, so the players were matched from weekly rosters" className="text-zinc-400"> · from rosters</span> : null}</span>
                 <span className="text-zinc-500">
-                  {margin < 1 ? "Even trade" : <>Winner: <b>{who.get(sides[0].team?.manager_id ?? "") ?? "?"}</b> by {pts(margin)} pts</>}
+                  {margin < 0.1 ? "Even trade" : <>Winner: <b>{who.get(sides[0].team?.manager_id ?? "") ?? "?"}</b> by {pts(margin)} pts</>}
                 </span>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 {sides.map((s, i) => (
-                  <div key={s.id} className={`min-w-0 rounded-md border p-2 text-sm ${i === 0 && margin >= 1 ? "border-green-300" : "border-zinc-200"}`}>
+                  <div key={s.id} className={`min-w-0 rounded-md border p-2 text-sm ${i === 0 && margin >= 0.1 ? "border-green-300" : "border-zinc-200"}`}>
                     <div className="flex items-center justify-between gap-2">
                       <span className="min-w-0">{s.team ? <ManagerLink id={s.team.manager_id} name={who.get(s.team.manager_id) ?? "?"} /> : "?"}</span>
                       <Delta v={s.net} />
