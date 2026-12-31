@@ -16,6 +16,7 @@ const links = [
   ["/seasons", "Seasons"],
   ["/power", "Power"],
   ["/draft", "Draft"],
+  ["/trades", "Trades"],
   ["/compare", "Compare"],
   ["/records", "Records"],
   ["/hof", "HOF"],

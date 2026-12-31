@@ -245,3 +245,60 @@ grant all on all tables in schema public to service_role;
 grant usage, select on all sequences in schema public to service_role;
 grant select on seasons, managers, teams, matchups, draft_picks, roster_entries,
                 team_games, manager_alltime, head_to_head, player_seasons, draft_value to anon, authenticated;
+
+-- ---------------------------------------------------------------- trades
+create table if not exists trades (
+  season int,
+  trade_id text,
+  week int,                       -- scoring period the trade took effect
+  trade_date timestamptz,
+  has_picks boolean not null default false,  -- draft picks/other non-player assets were included (not rated)
+  inferred boolean not null default false,   -- ESPN hides trade details unless the API user is in the trade; these were reconstructed from weekly rosters
+  primary key (season, trade_id),
+  foreign key (season) references seasons(year) on delete cascade
+);
+alter table trades add column if not exists inferred boolean not null default false;
+
+create table if not exists trade_items (
+  season int,
+  trade_id text,
+  player_id bigint,
+  from_team_id int not null,
+  to_team_id int not null,
+  primary key (season, trade_id, player_id),
+  foreign key (season, trade_id) references trades(season, trade_id) on delete cascade,
+  foreign key (season, from_team_id) references teams(season, team_id) on delete cascade,
+  foreign key (season, to_team_id) references teams(season, team_id) on delete cascade
+);
+
+alter table trades enable row level security;
+alter table trade_items enable row level security;
+drop policy if exists "public read" on trades;
+drop policy if exists "public read" on trade_items;
+create policy "public read" on trades for select using (true);
+create policy "public read" on trade_items for select using (true);
+grant select on trades, trade_items to anon, authenticated;
+grant all on trades, trade_items to service_role;
+
+-- Per traded player: what they scored in a starting spot for the team that RECEIVED them,
+-- from the trade week onward (this season only).
+create or replace view trade_item_values with (security_invoker = true) as
+select ti.season, ti.trade_id, ti.player_id,
+       coalesce(
+         (select r.player_name from roster_entries r where r.player_id = ti.player_id and r.player_name is not null limit 1),
+         (select d.player_name from draft_picks d where d.player_id = ti.player_id and d.player_name is not null limit 1)
+       ) as player_name,
+       coalesce(
+         (select r.position from roster_entries r where r.player_id = ti.player_id and r.position is not null limit 1),
+         (select d.position from draft_picks d where d.player_id = ti.player_id and d.position is not null limit 1)
+       ) as position,
+       ti.from_team_id, ti.to_team_id,
+       coalesce(sum(r.points) filter (where r.lineup_slot not in ('BE','IR')), 0) as points_for_receiver,
+       count(r.week) filter (where r.lineup_slot not in ('BE','IR')) as starts
+from trade_items ti
+join trades t on t.season = ti.season and t.trade_id = ti.trade_id
+left join roster_entries r
+  on r.season = ti.season and r.player_id = ti.player_id and r.team_id = ti.to_team_id
+ and r.week >= coalesce(t.week, 1)
+group by ti.season, ti.trade_id, ti.player_id, ti.from_team_id, ti.to_team_id;
+grant select on trade_item_values to anon, authenticated, service_role;
